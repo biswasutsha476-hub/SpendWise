@@ -44,6 +44,15 @@ export const createApp = () => {
   app.use(sanitizeMiddleware);
   app.use('/api', apiLimiter);
 
+  app.get('/', (_req, res) => {
+    res.json({
+      success: true,
+      service: 'SpendWise — Smart Financial Management System API',
+      health: '/api/health',
+      appUrl: env.clientUrl,
+    });
+  });
+
   app.get('/api/health', (_req, res) => {
     const db = getDatabaseStatus();
     res.json({

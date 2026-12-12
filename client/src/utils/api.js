@@ -1,6 +1,11 @@
 const rawBase = (import.meta.env.VITE_API_URL || '/api').trim().replace(/\/+$/, '');
-export const API_BASE_URL =
-  rawBase.startsWith('http') && !rawBase.endsWith('/api') ? `${rawBase}/api` : rawBase;
+const isVercelHosted =
+  typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app');
+export const API_BASE_URL = isVercelHosted
+  ? '/api'
+  : rawBase.startsWith('http') && !rawBase.endsWith('/api')
+  ? `${rawBase}/api`
+  : rawBase;
 
 const TOKEN_KEY = 'spendwise_auth_token';
 

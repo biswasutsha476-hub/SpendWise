@@ -222,6 +222,10 @@ const redirectOAuthError = (res, message) => {
 };
 
 const getServerOrigin = (req) => {
+  const forwardedHost = String(req.get('x-forwarded-host') || '').split(',')[0].trim();
+  if (forwardedHost && forwardedHost.endsWith('.vercel.app')) {
+    return `https://${forwardedHost}`;
+  }
   if (env.serverUrl) return env.serverUrl;
   const host = req.get('host');
   if (host) return `${req.protocol}://${host}`;
