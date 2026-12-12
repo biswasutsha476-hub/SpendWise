@@ -15,4 +15,8 @@ const start = async () => {
   });
 };
 
+process.on('unhandledRejection', (reason) => {
+  console.error('[UnhandledRejection]', reason);
+});
+
 start();
