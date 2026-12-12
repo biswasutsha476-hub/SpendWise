@@ -65,3 +65,29 @@ export const apiRequest = async (path, options = {}) => {
 
   return data;
 };
+
+export const apiDownloadBlob = async (path) => {
+  const token = getStoredToken();
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method: 'GET',
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  });
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      window.dispatchEvent(new CustomEvent('spendwise:unauthorized'));
+    }
+    const contentType = response.headers.get('content-type') || '';
+    const errData = contentType.includes('application/json') ? await response.json() : null;
+    throw new ApiError(
+      errData?.message || `Download failed (${response.status})`,
+      response.status,
+      errData?.code || 'DOWNLOAD_ERROR',
+      errData?.details || null
+    );
+  }
+
+  return response.blob();
+};

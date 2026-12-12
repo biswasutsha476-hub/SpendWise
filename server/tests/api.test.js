@@ -347,6 +347,19 @@ describe('SpendWise API Integration & Security Suite', () => {
     expect(exportRes.status).toBe(200);
     expect(exportRes.body.transactions).toHaveLength(2);
 
+    const pdfRes = await request(app)
+      .get('/api/user/export/pdf')
+      .set('Authorization', `Bearer ${token}`)
+      .buffer(true)
+      .parse((res, cb) => {
+        const chunks = [];
+        res.on('data', (c) => chunks.push(c));
+        res.on('end', () => cb(null, Buffer.concat(chunks)));
+      });
+    expect(pdfRes.status).toBe(200);
+    expect(pdfRes.headers['content-type']).toContain('application/pdf');
+    expect(pdfRes.body.subarray(0, 5).toString('utf8')).toBe('%PDF-');
+
     const wrongDel = await request(app)
       .delete('/api/user/account')
       .set('Authorization', `Bearer ${token}`)

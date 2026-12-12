@@ -9,6 +9,7 @@ import { Budget } from '../models/Budget.js';
 import { OtpToken } from '../models/OtpToken.js';
 import { OAuthExchange } from '../models/OAuthExchange.js';
 import { issueAndDeliverOtp, verifyIssuedOtp } from '../services/otpService.js';
+import { generateFinancialReportPdf } from '../services/pdfExportService.js';
 import { AppError, asyncHandler } from '../utils/errors.js';
 import { normalizePhone } from '../utils/sanitize.js';
 
@@ -264,6 +265,30 @@ router.get(
       transactions,
       budgets,
     });
+  })
+);
+
+router.get(
+  '/export/pdf',
+  asyncHandler(async (req, res) => {
+    const [transactions, budgets] = await Promise.all([
+      Transaction.find({ userId: req.userId }).sort({ date: -1 }).lean(),
+      Budget.find({ userId: req.userId }).sort({ year: -1, month: -1 }).lean(),
+    ]);
+
+    const pdfBuffer = await generateFinancialReportPdf({
+      user: req.user.toSafeObject(),
+      transactions,
+      budgets,
+    });
+
+    const fileDate = new Date().toISOString().slice(0, 10);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="spendwise-financial-report-${fileDate}.pdf"`
+    );
+    res.send(pdfBuffer);
   })
 );
 

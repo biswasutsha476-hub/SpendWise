@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
 import { useAuth } from '../context/AuthContext';
-import { apiRequest } from '../utils/api';
+import { apiDownloadBlob, apiRequest } from '../utils/api';
 import { CURRENCY_CONFIG } from '../utils/format';
 
 export const SettingsPage = () => {
@@ -39,7 +39,9 @@ export const SettingsPage = () => {
   const [pwdMsg, setPwdMsg] = useState('');
   const [pwdErr, setPwdErr] = useState('');
 
-  // Account Deletion
+  // Export & Account Deletion
+  const [exportingPdf, setExportingPdf] = useState(false);
+  const [exportErr, setExportErr] = useState('');
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteAuthInput, setDeleteAuthInput] = useState('');
   const [deletingAcc, setDeletingAcc] = useState(false);
@@ -94,14 +96,21 @@ export const SettingsPage = () => {
   };
 
   const handleExportData = async () => {
-    const data = await apiRequest('/user/export');
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `spendwise-export-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    setExportErr('');
+    setExportingPdf(true);
+    try {
+      const blob = await apiDownloadBlob('/user/export/pdf');
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `spendwise-financial-report-${new Date().toISOString().slice(0, 10)}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setExportErr(err.message || 'Unable to export PDF report.');
+    } finally {
+      setExportingPdf(false);
+    }
   };
 
   const handleDeleteAccount = async (e) => {
@@ -314,16 +323,18 @@ export const SettingsPage = () => {
             <div>
               <p className="text-sm font-semibold">Export Financial Data</p>
               <p className="text-xs opacity-75">
-                Download a complete JSON backup of your profile, transactions, and budgets.
+                Download a complete PDF report of your profile, transactions, and budgets.
               </p>
+              {exportErr && <p className="text-xs text-rose-500 mt-1">{exportErr}</p>}
             </div>
             <button
               type="button"
+              disabled={exportingPdf}
               onClick={handleExportData}
-              className="px-4 py-2 rounded-xl border border-violet-300/60 hover:bg-violet-500/10 text-xs sm:text-sm font-semibold flex items-center gap-2 cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-violet-300/60 hover:bg-violet-500/10 text-xs sm:text-sm font-semibold flex items-center gap-2 disabled:opacity-60 cursor-pointer"
             >
               <Download className="w-4 h-4 text-[#7c3aed]" />
-              <span>Export JSON</span>
+              <span>{exportingPdf ? 'Generating PDF...' : 'Export PDF'}</span>
             </button>
           </div>
 
