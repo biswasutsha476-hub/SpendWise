@@ -11,7 +11,7 @@ const parseOrigins = () => {
   const defaults = ['http://localhost:5173', 'http://localhost:4173', 'http://127.0.0.1:5173'];
   const configured = (process.env.CLIENT_URL || '')
     .split(',')
-    .map((s) => s.trim())
+    .map((s) => s.trim().replace(/\/+$/, ''))
     .filter(Boolean);
   return Array.from(new Set([...configured, ...defaults]));
 };
@@ -22,7 +22,10 @@ export const env = {
   mongodbUri: process.env.MONGODB_URI || '',
   jwtSecret: process.env.JWT_SECRET || '',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
-  clientUrl: (process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0].trim(),
+  clientUrl: (process.env.CLIENT_URL || 'http://localhost:5173')
+    .split(',')[0]
+    .trim()
+    .replace(/\/+$/, ''),
   allowedOrigins: parseOrigins(),
   serverUrl: (process.env.SERVER_URL || `http://localhost:${Number(process.env.PORT) || 5001}`).replace(/\/$/, ''),
 
