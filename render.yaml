@@ -25,28 +25,16 @@ services:
       - key: GOOGLE_CLIENT_SECRET
         sync: false
       - key: GITHUB_CLIENT_ID
-        value: ""
+        sync: false
       - key: GITHUB_CLIENT_SECRET
-        value: ""
+        sync: false
       - key: RESEND_API_KEY
         sync: false
       - key: RESEND_FROM_EMAIL
         value: SpendWise <onboarding@resend.dev>
       - key: SMS_PROVIDER
         value: twilio
-      - key: TWILIO_ACCOUNT_SID
-        value: ""
-      - key: TWILIO_AUTH_TOKEN
-        value: ""
-      - key: TWILIO_PHONE_NUMBER
-        value: ""
-      - key: MSG91_AUTH_KEY
-        value: ""
-      - key: MSG91_TEMPLATE_ID
-        value: ""
       - key: OPENROUTER_API_KEY
         sync: false
       - key: OPENROUTER_MODEL
         value: google/gemini-2.5-flash-lite
-      - key: GEMINI_API_KEY
-        value: ""
