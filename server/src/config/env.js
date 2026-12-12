@@ -3,7 +3,9 @@ import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+if (process.env.NODE_ENV !== 'test') {
+  dotenv.config({ path: path.resolve(__dirname, '../../.env'), override: true });
+}
 
 const parseOrigins = () => {
   const defaults = ['http://localhost:5173', 'http://localhost:4173', 'http://127.0.0.1:5173'];
