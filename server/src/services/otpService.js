@@ -61,13 +61,12 @@ export const sendEmailOtp = async ({ email, otp, purpose = 'password_reset', ful
   });
 
   if (!response.ok) {
-    const errText = await response.text();
-    console.error('[Resend Error]', response.status, errText);
-    throw new AppError(
-      'Unable to send OTP email via Resend. Please verify your Resend API key and sender domain.',
-      502,
-      'EMAIL_DELIVERY_FAILED'
-    );
+    const errJson = await response.json().catch(() => null);
+    console.error('[Resend Error]', response.status, errJson || 'Unknown error');
+    const detail = errJson?.message
+      ? `Resend email error: ${errJson.message}`
+      : 'Unable to send OTP email via Resend. Please verify your Resend API key and sender domain.';
+    throw new AppError(detail, 502, 'EMAIL_DELIVERY_FAILED');
   }
 };
 
@@ -107,13 +106,12 @@ export const sendSmsOtp = async ({ phone, otp }) => {
     });
 
     if (!response.ok) {
-      const errText = await response.text();
-      console.error('[Twilio Error]', response.status, errText);
-      throw new AppError(
-        'Failed to deliver SMS OTP via Twilio. Please ensure the phone number includes a valid country code (e.g., +91... or +1...).',
-        502,
-        'SMS_DELIVERY_FAILED'
-      );
+      const errJson = await response.json().catch(() => null);
+      console.error('[Twilio Error]', response.status, errJson || 'Unknown error');
+      const detail = errJson?.message
+        ? `Twilio SMS error: ${errJson.message}`
+        : 'Failed to deliver SMS OTP via Twilio. Please ensure the phone number includes a valid country code (e.g., +91... or +1...).';
+      throw new AppError(detail, 502, 'SMS_DELIVERY_FAILED');
     }
     return;
   }
