@@ -221,6 +221,13 @@ const redirectOAuthError = (res, message) => {
   return res.redirect(redirectUrl.toString());
 };
 
+const getServerOrigin = (req) => {
+  if (env.serverUrl) return env.serverUrl;
+  const host = req.get('host');
+  if (host) return `${req.protocol}://${host}`;
+  return `http://localhost:${env.port}`;
+};
+
 // ---------------- GOOGLE OAUTH 2.0 ----------------
 router.get('/google', (req, res) => {
   if (!env.googleClientId || !env.googleClientSecret) {
@@ -232,7 +239,7 @@ router.get('/google', (req, res) => {
   }
 
   const state = signPurposeToken({ provider: 'google', nonce: crypto.randomBytes(12).toString('hex') }, '10m');
-  const callbackUrl = `${env.serverUrl}/api/auth/google/callback`;
+  const callbackUrl = `${getServerOrigin(req)}/api/auth/google/callback`;
 
   const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
   authUrl.searchParams.set('client_id', env.googleClientId);
@@ -266,7 +273,7 @@ router.get(
       return redirectOAuthError(res, 'Google OAuth session expired. Please try again.');
     }
 
-    const callbackUrl = `${env.serverUrl}/api/auth/google/callback`;
+    const callbackUrl = `${getServerOrigin(req)}/api/auth/google/callback`;
     const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -324,7 +331,7 @@ router.get(
 );
 
 // ---------------- GITHUB OAUTH 2.0 ----------------
-router.get('/github', (_req, res) => {
+router.get('/github', (req, res) => {
   if (!env.githubClientId || !env.githubClientSecret) {
     return res.status(503).json({
       success: false,
@@ -334,7 +341,7 @@ router.get('/github', (_req, res) => {
   }
 
   const state = signPurposeToken({ provider: 'github', nonce: crypto.randomBytes(12).toString('hex') }, '10m');
-  const callbackUrl = `${env.serverUrl}/api/auth/github/callback`;
+  const callbackUrl = `${getServerOrigin(req)}/api/auth/github/callback`;
 
   const authUrl = new URL('https://github.com/login/oauth/authorize');
   authUrl.searchParams.set('client_id', env.githubClientId);
@@ -365,7 +372,7 @@ router.get(
       return redirectOAuthError(res, 'GitHub OAuth session expired. Please try again.');
     }
 
-    const callbackUrl = `${env.serverUrl}/api/auth/github/callback`;
+    const callbackUrl = `${getServerOrigin(req)}/api/auth/github/callback`;
     const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
       method: 'POST',
       headers: {

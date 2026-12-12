@@ -2,7 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import { env, getProviderFlags } from './config/env.js';
-import { getDatabaseStatus } from './config/db.js';
+import { ensureDatabaseConnected, getDatabaseStatus } from './config/db.js';
 import { apiLimiter } from './middleware/rateLimit.js';
 import { sanitizeMiddleware } from './utils/sanitize.js';
 import { errorHandler } from './utils/errors.js';
@@ -56,16 +56,20 @@ export const createApp = () => {
     });
   });
 
-  app.use('/api', (req, res, next) => {
+  app.use('/api', async (req, res, next) => {
     if (req.path === '/health' || req.path === '/auth/providers') {
       return next();
     }
-    const db = getDatabaseStatus();
+    let db = getDatabaseStatus();
+    if (!db.connected) {
+      await ensureDatabaseConnected();
+      db = getDatabaseStatus();
+    }
     if (!db.connected) {
       return res.status(503).json({
         success: false,
         code: 'DATABASE_UNAVAILABLE',
-        message: 'MongoDB is not connected. Please configure a valid MONGODB_URI.',
+        message: 'MongoDB is not connected. Please check MONGODB_URI and Atlas Network Access (0.0.0.0/0).',
       });
     }
     return next();

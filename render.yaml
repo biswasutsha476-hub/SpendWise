@@ -17,9 +17,9 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: CLIENT_URL
-        value: ""
+        value: https://spend-wise-gold-omega.vercel.app
       - key: SERVER_URL
-        value: ""
+        value: https://spendwise-api-h3lw.onrender.com
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET

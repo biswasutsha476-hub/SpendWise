@@ -8,7 +8,12 @@ if (process.env.NODE_ENV !== 'test') {
 }
 
 const parseOrigins = () => {
-  const defaults = ['http://localhost:5173', 'http://localhost:4173', 'http://127.0.0.1:5173'];
+  const defaults = [
+    'http://localhost:5173',
+    'http://localhost:4173',
+    'http://127.0.0.1:5173',
+    'https://spend-wise-gold-omega.vercel.app',
+  ];
   const configured = (process.env.CLIENT_URL || '')
     .split(',')
     .map((s) => s.trim().replace(/\/+$/, ''))
@@ -22,12 +27,17 @@ export const env = {
   mongodbUri: process.env.MONGODB_URI || '',
   jwtSecret: process.env.JWT_SECRET || '',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
-  clientUrl: (process.env.CLIENT_URL || 'http://localhost:5173')
+  clientUrl: (
+    process.env.CLIENT_URL ||
+    (process.env.NODE_ENV === 'production'
+      ? 'https://spend-wise-gold-omega.vercel.app'
+      : 'http://localhost:5173')
+  )
     .split(',')[0]
     .trim()
     .replace(/\/+$/, ''),
   allowedOrigins: parseOrigins(),
-  serverUrl: (process.env.SERVER_URL || `http://localhost:${Number(process.env.PORT) || 5001}`).replace(/\/$/, ''),
+  serverUrl: (process.env.SERVER_URL || '').trim().replace(/\/+$/, ''),
 
   googleClientId: process.env.GOOGLE_CLIENT_ID || '',
   googleClientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
