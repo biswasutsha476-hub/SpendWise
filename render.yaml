@@ -2,6 +2,7 @@ services:
   - type: web
     name: spendwise-api
     runtime: node
+    plan: free
     rootDir: server
     buildCommand: npm install
     startCommand: npm start
@@ -16,36 +17,36 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: CLIENT_URL
-        sync: false
+        value: ""
       - key: SERVER_URL
-        sync: false
+        value: ""
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET
         sync: false
       - key: GITHUB_CLIENT_ID
-        sync: false
+        value: ""
       - key: GITHUB_CLIENT_SECRET
-        sync: false
+        value: ""
       - key: RESEND_API_KEY
         sync: false
       - key: RESEND_FROM_EMAIL
-        sync: false
+        value: SpendWise <onboarding@resend.dev>
       - key: SMS_PROVIDER
         value: twilio
       - key: TWILIO_ACCOUNT_SID
-        sync: false
+        value: ""
       - key: TWILIO_AUTH_TOKEN
-        sync: false
+        value: ""
       - key: TWILIO_PHONE_NUMBER
-        sync: false
+        value: ""
       - key: MSG91_AUTH_KEY
-        sync: false
+        value: ""
       - key: MSG91_TEMPLATE_ID
-        sync: false
+        value: ""
       - key: OPENROUTER_API_KEY
         sync: false
       - key: OPENROUTER_MODEL
         value: google/gemini-2.5-flash-lite
       - key: GEMINI_API_KEY
-        sync: false
+        value: ""
