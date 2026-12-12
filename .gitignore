@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+server/node_modules/
+client/node_modules/
+
+# Build outputs
+dist/
+client/dist/
+build/
+
+# Environment variables (NEVER commit secrets)
+.env
+.env.*
+!.env.example
+server/.env
+server/.env.*
+!server/.env.example
+client/.env
+client/.env.*
+!client/.env.example
+
+# Logs and caches
+*.log
+npm-debug.log*
+.DS_Store
+coverage/
+.vercel/

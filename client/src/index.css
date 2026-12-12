@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --sw-bg-main: #f4f1ff;
+    --sw-surface: rgba(255, 255, 255, 0.88);
+    --sw-surface-border: rgba(139, 92, 246, 0.14);
+    --sw-text-primary: #171230;
+    --sw-text-secondary: #5c5478;
+    --sw-accent: #7c3aed;
+    --sw-accent-soft: #ede9fe;
+  }
+
+  .theme-midnight {
+    --sw-bg-main: #0c071d;
+    --sw-surface: rgba(25, 16, 54, 0.85);
+    --sw-surface-border: rgba(167, 139, 250, 0.2);
+    --sw-text-primary: #f8f7ff;
+    --sw-text-secondary: #c4b5fd;
+    --sw-accent: #8b5cf6;
+    --sw-accent-soft: rgba(139, 92, 246, 0.2);
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    margin: 0;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  }
+}
+
+/* Smooth Login Background & Ticker Animations */
+@keyframes ticker-ltr {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+@keyframes ticker-rtl {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-9px) rotate(1deg);
+  }
+}
+
+@keyframes float-reverse {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(8px);
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.78;
+    transform: scale(1.04);
+  }
+}
+
+.animate-ticker-ltr {
+  display: flex;
+  width: max-content;
+  animation: ticker-ltr 34s linear infinite;
+}
+
+.animate-ticker-rtl {
+  display: flex;
+  width: max-content;
+  animation: ticker-rtl 36s linear infinite;
+}
+
+.ticker-container:hover .animate-ticker-ltr,
+.ticker-container:hover .animate-ticker-rtl {
+  animation-play-state: paused;
+}
+
+.animate-float-slow {
+  animation: float-gentle 6s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: float-reverse 7.2s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 5.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ticker-ltr,
+  .animate-ticker-rtl,
+  .animate-float-slow,
+  .animate-float-reverse,
+  .animate-pulse-glow {
+    animation: none !important;
+  }
+}
+
+/* Custom sleek scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(124, 58, 237, 0.28);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(124, 58, 237, 0.5);
+}
