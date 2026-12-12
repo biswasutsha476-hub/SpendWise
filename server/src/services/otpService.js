@@ -134,10 +134,16 @@ export const sendSmsOtp = async ({ phone, otp }) => {
       }),
     });
 
-    if (!response.ok) {
-      const errText = await response.text();
-      console.error('[MSG91 Error]', response.status, errText);
-      throw new AppError('Failed to deliver SMS OTP via MSG91.', 502, 'SMS_DELIVERY_FAILED');
+    const resData = await response.json().catch(() => ({}));
+    if (!response.ok || resData?.type === 'error') {
+      console.error('[MSG91 Error]', response.status, resData);
+      throw new AppError(
+        resData?.message
+          ? `MSG91 SMS error: ${resData.message}`
+          : 'Failed to deliver SMS OTP via MSG91.',
+        502,
+        'SMS_DELIVERY_FAILED'
+      );
     }
   }
 };
