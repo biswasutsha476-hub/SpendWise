@@ -311,10 +311,8 @@ router.get(
         onboardingCompleted: false,
       });
     } else {
-      user.authProviders = {
-        ...user.authProviders,
-        googleId: String(profile.id),
-      };
+      user.authProviders = user.authProviders || {};
+      user.authProviders.googleId = String(profile.id);
       if (!user.avatarUrl && profile.picture) {
         user.avatarUrl = profile.picture;
       }
@@ -435,10 +433,8 @@ router.get(
         onboardingCompleted: false,
       });
     } else {
-      user.authProviders = {
-        ...user.authProviders,
-        githubId: String(ghUser.id),
-      };
+      user.authProviders = user.authProviders || {};
+      user.authProviders.githubId = String(ghUser.id);
       if (!user.avatarUrl && ghUser.avatar_url) {
         user.avatarUrl = ghUser.avatar_url;
       }

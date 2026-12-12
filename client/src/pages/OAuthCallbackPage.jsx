@@ -4,6 +4,9 @@ import { Loader2, AlertCircle } from 'lucide-react';
 import { AuthShell } from '../components/AuthShell';
 import { useAuth } from '../context/AuthContext';
 
+// Deduplicate one-time OAuth code exchange across React StrictMode double mounts
+const inFlightOAuthExchanges = new Map();
+
 export const OAuthCallbackPage = () => {
   const [searchParams] = useSearchParams();
   const { exchangeOAuthCode } = useAuth();
@@ -18,18 +21,22 @@ export const OAuthCallbackPage = () => {
     }
 
     let cancelled = false;
-    (async () => {
-      try {
-        const user = await exchangeOAuthCode(code);
+    if (!inFlightOAuthExchanges.has(code)) {
+      inFlightOAuthExchanges.set(code, exchangeOAuthCode(code));
+    }
+
+    inFlightOAuthExchanges
+      .get(code)
+      .then((user) => {
         if (!cancelled) {
           navigate(user.onboardingCompleted ? '/dashboard' : '/onboarding', { replace: true });
         }
-      } catch (err) {
+      })
+      .catch((err) => {
         if (!cancelled) {
           setError(err.message || 'OAuth authentication failed.');
         }
-      }
-    })();
+      });
 
     return () => {
       cancelled = true;

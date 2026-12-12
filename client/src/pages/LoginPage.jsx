@@ -21,7 +21,7 @@ import { SpendWiseLogo } from '../components/SpendWiseLogo';
 import { API_BASE_URL } from '../utils/api';
 
 export const LoginPage = () => {
-  const { login, providers, user } = useAuth();
+  const { login, providers, fetchProviders, user } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -62,15 +62,21 @@ export const LoginPage = () => {
     }
   };
 
-  const handleOAuthClick = (provider) => {
+  const handleOAuthClick = async (provider) => {
     setError('');
-    if (provider === 'google' && !providers.google) {
+    let activeProviders = providers;
+    if (!activeProviders?.[provider]) {
+      const refreshed = await fetchProviders();
+      if (refreshed) activeProviders = refreshed;
+    }
+
+    if (provider === 'google' && !activeProviders.google) {
       setError(
         'Google OAuth is not configured on the server yet. Please add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.'
       );
       return;
     }
-    if (provider === 'github' && !providers.github) {
+    if (provider === 'github' && !activeProviders.github) {
       setError(
         'GitHub OAuth is not configured on the server yet. Please add GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET.'
       );

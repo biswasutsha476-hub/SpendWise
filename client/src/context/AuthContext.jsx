@@ -18,10 +18,14 @@ export const AuthProvider = ({ children }) => {
   const fetchProviders = useCallback(async () => {
     try {
       const data = await apiRequest('/auth/providers', { skipAuth: true });
-      if (data?.providers) setProviders(data.providers);
+      if (data?.providers) {
+        setProviders(data.providers);
+        return data.providers;
+      }
     } catch {
       // Keep safe defaults if server is starting up
     }
+    return null;
   }, []);
 
   const refreshUser = useCallback(async () => {
@@ -80,7 +84,7 @@ export const AuthProvider = ({ children }) => {
     return data.user;
   };
 
-  const exchangeOAuthCode = async (code) => {
+  const exchangeOAuthCode = useCallback(async (code) => {
     const data = await apiRequest('/auth/oauth/exchange', {
       method: 'POST',
       body: { code },
@@ -89,7 +93,7 @@ export const AuthProvider = ({ children }) => {
     setStoredToken(data.token, true);
     setUser(data.user);
     return data.user;
-  };
+  }, []);
 
   const completeOnboarding = async (formData) => {
     const data = await apiRequest('/auth/complete-onboarding', {
@@ -121,6 +125,7 @@ export const AuthProvider = ({ children }) => {
         user,
         loading,
         providers,
+        fetchProviders,
         login,
         register,
         exchangeOAuthCode,
